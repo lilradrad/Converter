@@ -60,10 +60,15 @@ button:focus-visible,input:focus-visible{outline:3px solid var(--or);outline-off
 .btn.ghost{background:var(--key);color:var(--ink)}
 
 .pad{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin:14px 0 6px}
-.pad button{min-height:58px;border-radius:16px;background:var(--card);font:500 24px Outfit,sans-serif;box-shadow:0 1px 0 var(--line);transition:background .1s}
+.pad button{min-height:54px;border-radius:16px;background:var(--card);font:500 24px Outfit,sans-serif;box-shadow:0 1px 0 var(--line);transition:background .1s}
 .pad button:active{background:var(--key)}
 .pad .fn{background:var(--key);font-size:18px}
-.pad .tall{grid-row:span 2;background:var(--ink);color:var(--card);font-size:16px;font-family:Inter,sans-serif;font-weight:600}
+.pad .op{background:var(--key);color:var(--blue);font-size:26px}
+.pad .op.on{background:var(--blue);color:var(--card)}
+.pad .eq{grid-row:span 2;background:var(--ink);color:var(--card);font-size:28px}
+.vw{flex:1;min-width:0;text-align:right}
+.vw .val{display:block}
+.sub{font:500 15px Outfit,sans-serif;color:var(--mute);min-height:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 
 .favs{margin:22px 0 8px}
 .favs h2{font:600 18px/1.2 Outfit,sans-serif;margin:0 0 8px;display:flex;justify-content:space-between;align-items:center}
@@ -103,7 +108,7 @@ button:focus-visible,input:focus-visible{outline:3px solid var(--or);outline-off
   <section class="card" aria-label="Converter">
     <div class="row">
       <button class="cur" id="fb" aria-label="Change currency to convert from"><b id="fc">CAD</b><small id="fn">Canadian dollar</small></button>
-      <div class="val num" id="fa" aria-live="polite"></div>
+      <div class="vw"><div class="val num" id="fa"></div><div class="sub num" id="fx" aria-live="polite" hidden></div></div>
     </div>
     <div class="mid"><hr><button class="swap" id="sw" aria-label="Swap currencies"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M7 4v16M7 20l-4-4M7 20l4-4M17 20V4M17 4l-4 4M17 4l4 4"/></svg></button><hr></div>
     <div class="row">
@@ -124,9 +129,10 @@ button:focus-visible,input:focus-visible{outline:3px solid var(--or);outline-off
   </section>
 
   <section class="pad" aria-label="Keypad">
-    <button data-k="7">7</button><button data-k="8">8</button><button data-k="9">9</button><button class="fn" data-k="del" aria-label="Delete">⌫</button>
-    <button data-k="4">4</button><button data-k="5">5</button><button data-k="6">6</button><button class="fn" data-k="clr">C</button>
-    <button data-k="1">1</button><button data-k="2">2</button><button data-k="3">3</button><button class="tall" data-k="swap">Swap</button>
+    <button class="fn" data-k="clr" aria-label="Clear">C</button><button class="fn" data-k="del" aria-label="Delete">⌫</button><button class="op" data-k="/" aria-label="Divide">÷</button><button class="op" data-k="*" aria-label="Multiply">×</button>
+    <button data-k="7">7</button><button data-k="8">8</button><button data-k="9">9</button><button class="op" data-k="-" aria-label="Subtract">−</button>
+    <button data-k="4">4</button><button data-k="5">5</button><button data-k="6">6</button><button class="op" data-k="+" aria-label="Add">+</button>
+    <button data-k="1">1</button><button data-k="2">2</button><button data-k="3">3</button><button class="eq" data-k="=" aria-label="Equals">=</button>
     <button data-k=".">.</button><button data-k="0">0</button><button data-k="00">00</button>
   </section>
 
@@ -159,17 +165,34 @@ for(const c in M)if(!(S.R.v[c]>0))S.R.v[c]=SEED.v[c];
 if(!M[S.from])S.from='CAD';if(!M[S.to])S.to='PHP';
 if(!Array.isArray(S.favs))S.favs=[];S.favs=S.favs.filter(c=>M[c]);
 if(!S.custom||typeof S.custom!=='object')S.custom={};
-if(!/^\d+(\.\d*)?$/.test(S.amt))S.amt='0';
+if(typeof S.amt!=='string'||!/^-?[0-9.+\-*/]{1,80}$/.test(S.amt))S.amt='0';
 const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
 const $=id=>document.getElementById(id);
 const zero=c=>c==='JPY'||c==='KRW'||c==='IDR';
 const ref=(a,b)=>S.R.v[a]/S.R.v[b];
 const ck=(a,b)=>S.custom[a+'>'+b]?a+'>'+b:S.custom[b+'>'+a]?b+'>'+a:null;
 const rate=(a,b)=>{if(a===b)return 1;const k=ck(a,b);if(!k)return ref(a,b);return k===a+'>'+b?S.custom[k]:1/S.custom[k]};
-const fmt=(v,c)=>{const d=zero(c)?0:2;const mx=v!==0&&Math.abs(v)<1?4:d;return v.toLocaleString('en-US',{minimumFractionDigits:Math.min(d,mx),maximumFractionDigits:mx})};
+const fmt=(v,c)=>{const d=zero(c)?0:2;const mx=v!==0&&Math.abs(v)<1?4:d;return v.toLocaleString('en-US',{minimumFractionDigits:Math.min(d,mx),maximumFractionDigits:mx}).replace('-','−')};
 const fr=r=>r>=100?r.toFixed(2):r>=1?r.toFixed(4):r.toPrecision(4);
-const num=()=>parseFloat(S.amt)||0;
-const showAmt=s=>{const p=s.split('.');const g=(p[0]||'0').replace(/\B(?=(\d{3})+(?!\d))/g,',');return p.length>1?g+'.'+p[1]:g};
+const OPS='+-*/';
+// Works out a typed sum like 1250+300*2 (× and ÷ first). A trailing operator or dot is ignored.
+function calc(e){
+  e=e.replace(/[+\-*/.]+$/,'');if(!e)return 0;
+  if(e[0]==='-')e='0'+e;
+  const t=e.match(/\d*\.?\d+|\d+\.|[+\-*/]/g);if(!t)return 0;
+  const st=[parseFloat(t[0])];let op=null;
+  for(let i=1;i<t.length;i++){
+    if(OPS.includes(t[i])){op=t[i];continue}
+    const n=parseFloat(t[i]);
+    if(op==='*')st.push(st.pop()*n);else if(op==='/')st.push(st.pop()/n);else st.push(op==='-'?-n:n);
+  }
+  const r=st.reduce((a,b)=>a+b,0);return Number.isFinite(r)?r:NaN;
+}
+const hasOp=e=>/[+\-*/]/.test(e.slice(1));
+const num=()=>calc(S.amt);
+const grp=s=>{const p=s.split('.');const g=(p[0]||'0').replace(/\B(?=(\d{3})+(?!\d))/g,',');return p.length>1?g+'.'+p[1]:g};
+const OPC={'+':' + ','-':' − ','*':' × ','/':' ÷ '};
+const showAmt=s=>(s[0]==='-'?'−':'')+(s[0]==='-'?s.slice(1):s).replace(/[0-9.]+|[+\-*/]/g,x=>OPC[x]||grp(x));
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const MON=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
 const day=s=>{const m=/^(\d{4})-(\d{2})-(\d{2})/.exec(s||'');return m?(+m[3])+' '+MON[m[2]-1]+' '+m[1]:'unknown date'};
@@ -196,12 +219,16 @@ function render(){
   const f=M[S.from],t=M[S.to],r=rate(S.from,S.to),cu=!!ck(S.from,S.to);
   $('fc').textContent=f.code;$('fn').textContent=f.name;$('tc').textContent=t.code;$('tn').textContent=t.name;
   $('fa').innerHTML='<span class="s">'+esc(f.sym)+'</span>'+esc(showAmt(S.amt));
-  $('ts').textContent=t.sym;$('ta').textContent=fmt(num()*r,t.code);
+  const tot=num(),multi=hasOp(S.amt);
+  $('fx').hidden=!multi;if(multi)$('fx').textContent=Number.isNaN(tot)?'Can’t divide by 0':'= '+f.sym+' '+fmt(tot,f.code);
+  const lastOp=/[+\-*/]$/.test(S.amt)?S.amt.slice(-1):'';
+  document.querySelectorAll('.pad .op').forEach(b=>b.classList.toggle('on',b.dataset.k===lastOp));
+  $('ts').textContent=t.sym;$('ta').textContent=Number.isNaN(num())?'—':fmt(num()*r,t.code);
   $('rl').textContent='1 '+f.code+' = '+fr(r)+' '+t.code;
   $('ri').textContent='1 '+t.code+' = '+fr(1/r)+' '+f.code+(cu?' · reference '+fr(ref(S.from,S.to)):'');
   $('bd').hidden=!cu;$('rf').textContent=f.code;$('rt').textContent=t.code;
   const list=S.favs.filter(c=>c!==S.from);
-  $('fl').innerHTML=list.length?list.map(c=>'<button class="fr" data-c="'+c+'"><b>'+c+'</b><small>'+esc(M[c].name)+'</small><span class="num">'+esc(M[c].sym)+' '+esc(fmt(num()*rate(S.from,c),c))+'</span></button>').join(''):'<div class="empty">Tap Edit and star currencies to see them here.</div>';
+  $('fl').innerHTML=list.length?list.map(c=>'<button class="fr" data-c="'+c+'"><b>'+c+'</b><small>'+esc(M[c].name)+'</small><span class="num">'+esc(M[c].sym)+' '+esc(Number.isNaN(num())?'—':fmt(num()*rate(S.from,c),c))+'</span></button>').join(''):'<div class="empty">Tap Edit and star currencies to see them here.</div>';
   fit($('fa'));fit($('tv'));
   pill();save();
 }
@@ -234,11 +261,24 @@ async function refresh(manual){
 
 function press(k){
   let a=S.amt;
+  const cur=(a.match(/[0-9.]*$/)||[''])[0];          // the number being typed right now
   if(k==='del')a=a.length>1?a.slice(0,-1):'0';
   else if(k==='clr')a='0';
-  else if(k==='swap')return swap();
-  else if(k==='.'){if(!a.includes('.'))a+='.'}
-  else{const dp=a.split('.')[1];if(dp!==undefined&&dp.length+k.length>2)return;if(a.replace('.','').length>=12)return;a=a==='0'?(k==='00'?'0':k):a+k}
+  else if(k==='='){const r=calc(a);if(Number.isNaN(r))a='0';else{a=String(Math.round(r*100)/100);if(a==='-0')a='0'}}
+  else if(OPS.includes(k)){
+    if(a.length>=80)return;
+    if(/[+\-*/]$/.test(a))a=a.slice(0,-1)+k;      // change the operator
+    else if(a.endsWith('.'))a=a.slice(0,-1)+k;
+    else a+=k;
+  }
+  else if(k==='.'){if(cur.includes('.'))return;a+=cur===''?'0.':'.'}
+  else{
+    const dp=cur.split('.')[1];if(dp!==undefined&&dp.length+k.length>2)return;
+    if(cur.replace('.','').length>=12||a.length>=80)return;
+    if(cur==='0')a=a.slice(0,-1)+(k==='00'?'0':k);
+    else if(cur===''&&k==='00')a+='0';
+    else a+=k;
+  }
   S.amt=a;render();
 }
 function swap(){const t=S.from;S.from=S.to;S.to=t;$('sw').classList.toggle('spin');closeRate();render()}
@@ -247,7 +287,7 @@ $('sw').addEventListener('click',swap);
 $('rb').addEventListener('click',()=>refresh(true));
 document.addEventListener('keydown',e=>{
   if(e.target.closest('input')||!$('ov').hidden||e.metaKey||e.ctrlKey)return;
-  if(/^[0-9]$/.test(e.key))press(e.key);else if(e.key==='.'||e.key===',')press('.');else if(e.key==='Backspace')press('del');else if(e.key==='Escape')press('clr');else return;
+  if(/^[0-9]$/.test(e.key))press(e.key);else if(e.key==='.'||e.key===',')press('.');else if('+-*/'.includes(e.key))press(e.key);else if(e.key==='x'||e.key==='X')press('*');else if(e.key==='='||e.key==='Enter')press('=');else if(e.key==='Backspace')press('del');else if(e.key==='Escape')press('clr');else return;
   e.preventDefault();
 });
 

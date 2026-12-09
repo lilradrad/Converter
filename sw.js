@@ -1,5 +1,5 @@
 // Keeps a copy of the app on the phone so it opens without internet.
-const CACHE = 'pocket-converter-v3';
+const CACHE = 'pocket-converter-v4';
 const SHELL = ['./', './index.html', './manifest.json', './icon-180.png', './icon-512.png'];
 const FONT_HOSTS = ['fonts.googleapis.com', 'fonts.gstatic.com'];
 
