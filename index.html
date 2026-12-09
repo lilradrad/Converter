@@ -281,7 +281,12 @@ const stale=()=>!S.R.at||Date.now()-S.R.at>6*36e5;
 window.addEventListener('online',()=>{if(status==='off'||stale())refresh()});
 window.addEventListener('offline',()=>{if(!busy){status='off';pill()}});
 document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'&&stale())refresh()});
-if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
+if('serviceWorker' in navigator){
+  // When a new version of the app installs, reload once so it shows straight away.
+  const had=!!navigator.serviceWorker.controller;let done=false;
+  navigator.serviceWorker.addEventListener('controllerchange',()=>{if(had&&!done){done=true;location.reload()}});
+  navigator.serviceWorker.register('sw.js').then(r=>{document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')r.update().catch(()=>{})})}).catch(()=>{});
+}
 
 render();
 if(stale())refresh();

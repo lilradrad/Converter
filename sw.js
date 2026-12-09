@@ -1,10 +1,10 @@
 // Keeps a copy of the app on the phone so it opens without internet.
-const CACHE = 'pocket-converter-v2';
+const CACHE = 'pocket-converter-v3';
 const SHELL = ['./', './index.html', './manifest.json', './icon-180.png', './icon-512.png'];
 const FONT_HOSTS = ['fonts.googleapis.com', 'fonts.gstatic.com'];
 
 self.addEventListener('install', e => {
-  e.waitUntil(caches.open(CACHE).then(c => c.addAll(SHELL)).then(() => self.skipWaiting()));
+  e.waitUntil(caches.open(CACHE).then(c => c.addAll(SHELL.map(u => new Request(u, { cache: 'reload' })))).then(() => self.skipWaiting()));
 });
 
 self.addEventListener('activate', e => {
@@ -26,7 +26,7 @@ self.addEventListener('fetch', e => {
     const cache = await caches.open(CACHE);
     const key = req.mode === 'navigate' ? './index.html' : req;
     const cached = await cache.match(key, { ignoreSearch: own });
-    const fresh = fetch(req).then(res => {
+    const fresh = (own ? fetch(req.url, { cache: 'no-cache' }) : fetch(req)).then(res => {
       if (res && (res.ok || res.type === 'opaque')) cache.put(key, res.clone());
       return res;
     }).catch(() => null);
